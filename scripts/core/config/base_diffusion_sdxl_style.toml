@@ -1,0 +1,83 @@
+# SDXL style-shape base config. The load-bearing training keys (epochs, batch,
+# optimizer, learning rates, scheduler, min_snr_gamma, network dim/alpha/args,
+# noise) are OVERWRITTEN per task by zayden_build_recipe from the per-base-model
+# plan + size talla + category. The values here are only the fallback when the
+# adaptive recipe is disabled, so they sit at the proven style baseline.
+
+# --- model + output ---------------------------------------------------------
+pretrained_model_name_or_path = ""
+train_data_dir = "img"
+output_dir = "test_sdxl_sd3"
+output_name = "last"
+save_model_as = "safetensors"
+save_precision = "bf16"
+save_every_n_epochs = 10
+
+# --- huggingface upload (filled at runtime) ---------------------------------
+huggingface_repo_id = ""
+huggingface_path_in_repo = "checkpoint"
+huggingface_repo_type = "model"
+huggingface_repo_visibility = "public"
+huggingface_token = ""
+async_upload = true
+no_metadata = true
+
+# --- precision / memory -----------------------------------------------------
+mixed_precision = "bf16"
+full_fp16 = false
+no_half_vae = true
+gradient_checkpointing = true
+low_vram = false
+xformers = true
+cache_latents = true
+cache_latents_to_disk = true
+
+# --- resolution + aspect bucketing ------------------------------------------
+resolution = "1024,1024"
+enable_bucket = true
+bucket_no_upscale = true
+bucket_reso_steps = 64
+min_bucket_reso = 256
+max_bucket_reso = 2048
+
+# --- captions ---------------------------------------------------------------
+caption_extension = ".txt"
+caption_dropout_rate = 0
+max_token_length = 75
+clip_skip = 1
+
+# --- optimization (recipe overrides per task) -------------------------------
+max_train_epochs = 20
+train_batch_size = 4
+gradient_accumulation_steps = 1
+optimizer_type = "adamw"
+optimizer_args = ["betas=(0.9, 0.999)", "weight_decay=1e-04", "eps=1e-08"]
+unet_lr = 2e-5
+text_encoder_lr = 2e-6
+lr_scheduler = "cosine"
+lr_warmup_steps = 25
+max_grad_norm = 1
+
+# --- loss / noise (recipe overrides per task) -------------------------------
+loss_type = "l2"
+min_snr_gamma = 8
+prior_loss_weight = 1
+noise_offset = 0.0357
+noise_offset_type = "Original"
+max_timestep = 1000
+scale_weight_norms = 5
+
+# --- LoRA network (recipe sets dim/alpha/args per base + category) ----------
+network_module = "networks.lora"
+network_dim = 32
+network_alpha = 32
+network_args = ["conv_dim=4", "conv_alpha=4", "dropout=null"]
+network_dropout = 0
+
+# --- misc runtime -----------------------------------------------------------
+dynamo_backend = "no"
+max_data_loader_n_workers = 2
+sample_prompts = ""
+sample_sampler = "euler_a"
+training_comment = ""
+seed = 2951032222
